@@ -1,3 +1,8 @@
+---
+name: qwen35-local
+description: Run Alibaba's Qwen 3.5 locally. Near-Opus reasoning on consumer hardware. No API key, no cloud, no cost.
+---
+
 ## Run Qwen 3.5 Locally
 
 Alibaba's open source model. Near-Opus reasoning quality. Runs on a Mac Mini. Free.

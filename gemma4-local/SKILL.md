@@ -1,3 +1,8 @@
+---
+name: gemma4-local
+description: Run Google's Gemma 4 locally on your machine. No API key, no cloud, no cost. Multimodal (text + image + audio). Works on Mac, Linux, Windows.
+---
+
 ## Run Gemma 4 Locally
 
 Google's most capable open model. Multimodal (text + image + audio). 256K context. Runs on your hardware for free.
