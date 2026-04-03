@@ -1,35 +1,40 @@
----
-name: qwen35-local
-description: Set up and run Alibaba's Qwen 3.5 model locally. Near-Opus reasoning on consumer hardware. No API key, no cloud, no cost.
-author: camburley
-version: 1.0.0
----
+## Run Qwen 3.5 Locally
 
-# Run Qwen 3.5 Locally
+Alibaba's open source model. Near-Opus reasoning quality. Runs on a Mac Mini. Free.
 
-Alibaba's open source model. Near-Opus level reasoning. Runs on a Mac Mini. Free.
+## When to Use
 
-## Which Model Size?
+Use this skill when:
 
-Pick based on your RAM:
+- You want Opus-level reasoning without paying per token
+- Running coding agents locally (35b MoE is great for this)
+- Processing images alongside text (vision model)
+- Replacing expensive API calls with local inference
+- Building cost-efficient agent pipelines
 
-| Model | Type | RAM Needed | Best For |
-|-------|------|-----------|----------|
-| qwen3.5:4b | Dense | 4 GB | Lightweight, quick tasks |
-| qwen3.5:9b | Dense | 7 GB | Solid everyday model |
-| qwen3.5:27b | Dense | 17 GB | Near-Opus reasoning |
-| qwen3.5:35b | MoE | 21 GB | Fast + smart (coding) |
+Skip this if:
+- You have less than 16 GB RAM (try qwen3.5:9b for smaller machines)
+- You need audio input (Qwen 3.5 is text + image only)
+- Latency under 100ms matters (use a cloud API)
 
-**27b** is dense (slower but smarter). **35b** is MoE (faster inference, slightly less capable). For coding, 35b is recommended for speed. For deep reasoning, 27b is the one.
+## Choose Your Model
 
-Minimum: M-series Mac with 32 GB RAM for the 27b model. 64 GB is comfortable.
+| Model | Type | RAM | Speed | Intelligence | Best For |
+|-------|------|-----|-------|-------------|----------|
+| qwen3.5:4b | Dense | 4 GB | Fast | Good | Quick tasks, small machines |
+| qwen3.5:9b | Dense | 7 GB | Fast | Better | Solid everyday model |
+| qwen3.5:27b | Dense | 17 GB | Slower | Near-Opus | Deep reasoning, planning |
+| qwen3.5:35b | MoE | 21 GB | Faster | Strong | Coding, interactive work |
 
-## Setup with Ollama (Recommended)
+**Quick pick:** For coding = `35b` (faster inference). For reasoning = `27b` (smarter). For small machines = `9b`.
 
-### Step 1: Install Ollama
+**Hardware note:** 27b is dense, so inference is slower than the 35b MoE model. If you have an M4 Pro Mac Mini with 64 GB RAM, both run comfortably.
 
-**Mac or Windows:**
-Download from https://ollama.com/download
+## Setup with Ollama
+
+### Install
+
+**Mac or Windows:** Download from https://ollama.com/download
 
 **Linux:**
 ```bash
@@ -41,26 +46,22 @@ Verify:
 ollama --version
 ```
 
-### Step 2: Pull Qwen 3.5
+### Pull the Model
 
 ```bash
-ollama pull qwen3.5:27b
+ollama pull qwen3.5:27b   # near-Opus reasoning
+ollama pull qwen3.5:35b   # fast coding model
+ollama pull qwen3.5:9b    # smaller machines
 ```
 
-For other sizes:
-```bash
-ollama pull qwen3.5:9b
-ollama pull qwen3.5:35b
-```
+### Run It
 
-### Step 3: Run It
-
-Chat in your terminal:
+Terminal chat:
 ```bash
 ollama run qwen3.5:27b
 ```
 
-Or via REST API (localhost:11434):
+REST API (runs on localhost:11434):
 ```bash
 curl http://localhost:11434/api/chat -d '{
   "model": "qwen3.5:27b",
@@ -69,52 +70,58 @@ curl http://localhost:11434/api/chat -d '{
 }'
 ```
 
-### Step 4: Connect Your Agent
+### Connect Your Agent
 
 Point any OpenAI-compatible agent at:
 ```
 Base URL: http://localhost:11434/v1
 Model: qwen3.5:27b
+API Key: (leave blank or use any placeholder)
 ```
 
-No API key needed.
+## Alternative: LM Studio
 
-## Alternative: LM Studio (GUI)
-
-1. Download LM Studio from https://lmstudio.ai (free)
+1. Download from https://lmstudio.ai (free)
 2. Search "Qwen 3.5" in the model browser
 3. Download your preferred size
 4. Click Start
-5. API available at `http://localhost:1234/v1`
+5. API at `http://localhost:1234/v1`
 
 LM Studio supports MLX backend on Mac, which can be faster than Ollama for some models.
 
-## Vision Support
+## Vision Input
 
-Qwen 3.5 is a vision language model. It can process images alongside text:
+Qwen 3.5 processes images alongside text:
 
 ```bash
 ollama run qwen3.5:27b "What's in this screenshot? /path/to/image.png"
 ```
 
+## Anti-Patterns
+
+- **Don't run 27b on 16 GB RAM expecting speed.** It fits (17 GB) but will swap. Use 32 GB+ or drop to 9b.
+- **Don't use 27b for interactive coding.** It's dense and slower. Use 35b MoE for coding sessions where you need fast back-and-forth.
+- **Don't confuse dense vs MoE.** 27b (dense) = all parameters active, slower, smarter. 35b (MoE) = only ~3B active at a time, faster, slightly less capable.
+- **Don't ignore quantization.** Default 4-bit is the sweet spot. Higher bits = better quality but more RAM. Lower bits = worse quality, rarely worth it.
+
 ## Performance Tips
 
-- **MoE (35b) for coding tasks.** Faster inference, great for interactive coding sessions.
-- **Dense (27b) for reasoning.** Slower but more capable on complex, multi-step problems.
-- **Quantization matters.** Default 4-bit quantization balances size and quality. Higher bit counts improve quality but need more RAM.
-- **GPU acceleration.** On Mac, Metal acceleration is automatic. On Linux, CUDA for NVIDIA GPUs.
+- **Mac:** Metal acceleration is automatic. No extra setup.
+- **Linux (NVIDIA):** Ollama uses CUDA by default if drivers are installed.
+- **Memory formula:** `Parameters * (Bits / 8) * 1.2 = RAM needed`. Example: 27B * 4/8 * 1.2 = ~16 GB.
 
 ## What You Get
 
-- Near-Opus reasoning quality on your own hardware
+- Near-Opus reasoning on your own hardware
 - Zero ongoing cost after hardware purchase
 - Full data privacy. Nothing leaves your machine.
-- Vision support (text + image input)
-- Tool calling support for agentic workflows
+- Vision support (text + image)
+- Tool calling for agentic workflows
+- Active open source community (Hugging Face top downloads)
 
 ## Links
 
 - Models: https://huggingface.co/Qwen
 - Ollama: https://ollama.com/library/qwen3.5
 - LM Studio: https://lmstudio.ai
-- Guide: https://kaiwern.com/posts/2026/03/01/run-qwen3.5-locally-on-your-mac/
+- Setup guide: https://kaiwern.com/posts/2026/03/01/run-qwen3.5-locally-on-your-mac/
